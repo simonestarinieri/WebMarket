@@ -1,0 +1,171 @@
+<#assign pageTitle = "My requests - WebMarket">
+<#assign pageCss = "customer">
+<#include "inc/head.ftl.html">
+
+<h1>My purchase requests</h1>
+<#include "inc/messages.ftl.html">
+
+<div class="stats" aria-label="Overview">
+    <div class="stat"><span class="value">${activeRequests?size}</span><span class="label">In progress</span></div>
+    <div class="stat accent"><span class="value">${activeRequests?filter(r -> r.highlight)?size}</span><span class="label">Need your decision</span></div>
+    <div class="stat"><span class="value">${closedRequests?size}</span><span class="label">Closed</span></div>
+    <div class="stat"><span class="value">${unreadNotifications!0}</span><span class="label">Unread notifications</span></div>
+</div>
+
+<section class="card" aria-labelledby="notificationsTitle">
+    <h2 id="notificationsTitle">
+        Notifications
+        <#if (unreadNotifications!0) gt 0><span class="badge">${unreadNotifications} unread</span></#if>
+    </h2>
+    <#if notifications?has_content>
+        <ul class="notifications">
+            <#list notifications as notification>
+            <li class="<#if notification.unread>unread</#if>">
+                <#if notification.requestId??>
+                    <a href="${ctx}/Request?id=${notification.requestId}">${notification.message}</a>
+                <#else>
+                    <span>${notification.message}</span>
+                </#if>
+                <time datetime="${notification.creationTime?string('yyyy-MM-dd')}">
+                    ${notification.creationTime?string('dd/MM/yyyy HH:mm')}
+                </time>
+            </li>
+            </#list>
+        </ul>
+        <form class="inline-form" action="${ctx}/Customer" method="post">
+            <input type="hidden" name="csrfToken" value="${csrfToken}">
+            <input type="hidden" name="action" value="markNotificationsRead">
+            <button class="button ghost" type="submit">Mark all as read</button>
+        </form>
+    <#else>
+        <p class="hint">No notifications yet.</p>
+    </#if>
+</section>
+
+<section class="card" aria-labelledby="activeTitle">
+    <h2 id="activeTitle">Requests in progress</h2>
+    <#if activeRequests?has_content>
+        <div class="table-wrapper">
+            <table>
+                <caption class="visually-hidden">Purchase requests that are still in progress</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Request</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Created</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <#list activeRequests as item>
+                    <tr class="<#if item.highlight>highlight</#if>">
+                        <th scope="row"><a href="${ctx}/Request?id=${item.requestId}">#${item.requestId}</a></th>
+                        <td>${item.categoryPath}</td>
+                        <td>
+                            <span class="pill status-${item.status}">${item.statusLabel}</span>
+                            <#if item.highlight><span class="flag">${item.highlightReason}</span></#if>
+                        </td>
+                        <td><time datetime="${item.creationTime?string('yyyy-MM-dd')}">${item.creationTime?string('dd/MM/yyyy HH:mm')}</time></td>
+                    </tr>
+                    </#list>
+                </tbody>
+            </table>
+        </div>
+    <#else>
+        <p class="hint">You have no requests in progress.</p>
+    </#if>
+</section>
+
+<section class="card" aria-labelledby="closedTitle">
+    <h2 id="closedTitle">Closed requests</h2>
+    <#if closedRequests?has_content>
+        <div class="table-wrapper">
+            <table>
+                <caption class="visually-hidden">Purchase requests that have been closed</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Request</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Outcome</th>
+                        <th scope="col">Closed</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <#list closedRequests as item>
+                    <tr>
+                        <th scope="row"><a href="${ctx}/Request?id=${item.requestId}">#${item.requestId}</a></th>
+                        <td>${item.categoryPath}</td>
+                        <td>${item.outcomeLabel}</td>
+                        <td><time datetime="${item.updateTime?string('yyyy-MM-dd')}">${item.updateTime?string('dd/MM/yyyy')}</time></td>
+                    </tr>
+                    </#list>
+                </tbody>
+            </table>
+        </div>
+    <#else>
+        <p class="hint">No request has been closed yet.</p>
+    </#if>
+</section>
+
+<section class="card" aria-labelledby="newRequestTitle">
+    <h2 id="newRequestTitle">New purchase request</h2>
+    <p class="hint">
+        Choose a category, then specify the features you need. For every feature you can
+        leave the <em>indifferent</em> option selected.
+    </p>
+    <#if !categoryOptions?has_content>
+        <p class="alert error" role="alert">
+            No product category is available yet. Please ask the administrator to create one.
+        </p>
+    <#else>
+    <form id="newRequestForm" action="${ctx}/Customer" method="post" novalidate>
+        <input type="hidden" name="csrfToken" value="${csrfToken}">
+        <input type="hidden" name="action" value="createRequest">
+
+        <div class="field">
+            <label for="category">Product category</label>
+            <select id="category" name="category" required>
+                <option value="">-- select a category --</option>
+                <#list categoryOptions as option>
+                <option value="${option.categoryId}"
+                    <#if categoryValue?? && categoryValue == option.categoryId>selected</#if>>
+                    ${option.path}
+                </option>
+                </#list>
+            </select>
+            <p class="hint" id="categoryHint">The features to fill in appear after the selection.</p>
+        </div>
+
+        <#list categoryOptions as option>
+        <#if option.attributes?has_content>
+        <fieldset class="attribute-group" data-category="${option.categoryId}">
+            <legend>Required features for ${option.path}</legend>
+            <#list option.attributes as attribute>
+            <div class="attribute-row">
+                <label for="attr_${attribute.attributeId}">${attribute.name}</label>
+                <input type="text" id="attr_${attribute.attributeId}"
+                       name="attr_${attribute.attributeId}" maxlength="255"
+                       aria-describedby="ind_help_${attribute.attributeId}">
+                <label class="checkbox" id="ind_help_${attribute.attributeId}">
+                    <input type="checkbox" name="ind_${attribute.attributeId}" value="1" checked
+                           data-indifferent-for="attr_${attribute.attributeId}">
+                    <span>Indifferent</span>
+                </label>
+            </div>
+            </#list>
+        </fieldset>
+        </#if>
+        </#list>
+
+        <div class="field">
+            <label for="note">Additional notes <span class="hint-inline">(optional)</span></label>
+            <textarea id="note" name="note" rows="4" maxlength="2000"
+                      placeholder="Any peculiar requirement that is not among the standard features.">${(noteValue)!}</textarea>
+        </div>
+
+        <button class="button primary" type="submit">Send the request</button>
+    </form>
+    </#if>
+</section>
+
+<#include "inc/foot.ftl.html">

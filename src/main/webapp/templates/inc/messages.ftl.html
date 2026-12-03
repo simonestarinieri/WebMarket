@@ -1,0 +1,10 @@
+<#if error??>
+<div class="alert error" role="alert">
+    <strong>Error.</strong> ${error}
+</div>
+</#if>
+<#if result??>
+<div class="alert success" role="status" data-autodismiss>
+    ${result}
+</div>
+</#if>

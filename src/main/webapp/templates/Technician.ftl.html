@@ -1,0 +1,152 @@
+<#assign pageTitle = "Technician dashboard - WebMarket">
+<#assign pageCss = "technician">
+<#include "inc/head.ftl.html">
+
+<h1>Technician dashboard</h1>
+<#include "inc/messages.ftl.html">
+
+<div class="stats" aria-label="Overview">
+    <div class="stat accent"><span class="value">${pendingRequests?size}</span><span class="label">Waiting for a technician</span></div>
+    <div class="stat"><span class="value">${activeRequests?size}</span><span class="label">In my charge</span></div>
+    <div class="stat"><span class="value">${activeRequests?filter(r -> r.highlight)?size}</span><span class="label">Need my action</span></div>
+    <div class="stat"><span class="value">${closedRequests?size}</span><span class="label">Closed</span></div>
+</div>
+
+<section class="card" aria-labelledby="notificationsTitle">
+    <h2 id="notificationsTitle">
+        Notifications
+        <#if (unreadNotifications!0) gt 0><span class="badge">${unreadNotifications} unread</span></#if>
+    </h2>
+    <#if notifications?has_content>
+        <ul class="notifications">
+            <#list notifications as notification>
+            <li class="<#if notification.unread>unread</#if>">
+                <#if notification.requestId??>
+                    <a href="${ctx}/Request?id=${notification.requestId}">${notification.message}</a>
+                <#else>
+                    <span>${notification.message}</span>
+                </#if>
+                <time datetime="${notification.creationTime?string('yyyy-MM-dd')}">
+                    ${notification.creationTime?string('dd/MM/yyyy HH:mm')}
+                </time>
+            </li>
+            </#list>
+        </ul>
+        <form class="inline-form" action="${ctx}/Technician" method="post">
+            <input type="hidden" name="csrfToken" value="${csrfToken}">
+            <input type="hidden" name="action" value="markNotificationsRead">
+            <button class="button ghost" type="submit">Mark all as read</button>
+        </form>
+    <#else>
+        <p class="hint">No notifications yet.</p>
+    </#if>
+</section>
+
+<section class="card" aria-labelledby="pendingTitle">
+    <h2 id="pendingTitle">Requests without a technician</h2>
+    <p class="hint">Take charge of a request to become the technician in charge: from then on
+        only you will be able to insert the purchase proposal.</p>
+    <#if pendingRequests?has_content>
+        <div class="table-wrapper">
+            <table>
+                <caption class="visually-hidden">Purchase requests waiting for a technician</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Request</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Purchaser</th>
+                        <th scope="col">Created</th>
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <#list pendingRequests as item>
+                    <tr>
+                        <th scope="row"><a href="${ctx}/Request?id=${item.requestId}">#${item.requestId}</a></th>
+                        <td>${item.categoryPath}</td>
+                        <td>${item.creatorEmail}</td>
+                        <td><time datetime="${item.creationTime?string('yyyy-MM-dd')}">${item.creationTime?string('dd/MM/yyyy HH:mm')}</time></td>
+                        <td>
+                            <form class="inline-form" action="${ctx}/Technician" method="post">
+                                <input type="hidden" name="csrfToken" value="${csrfToken}">
+                                <input type="hidden" name="action" value="claim">
+                                <input type="hidden" name="requestId" value="${item.requestId}">
+                                <button class="button primary small" type="submit">Take charge</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </#list>
+                </tbody>
+            </table>
+        </div>
+    <#else>
+        <p class="hint">There are no unassigned requests.</p>
+    </#if>
+</section>
+
+<section class="card" aria-labelledby="mineTitle">
+    <h2 id="mineTitle">Requests I am in charge of</h2>
+    <#if activeRequests?has_content>
+        <div class="table-wrapper">
+            <table>
+                <caption class="visually-hidden">Requests managed by the logged in technician</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Request</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Purchaser</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <#list activeRequests as item>
+                    <tr class="<#if item.highlight>highlight</#if>">
+                        <th scope="row"><a href="${ctx}/Request?id=${item.requestId}">#${item.requestId}</a></th>
+                        <td>${item.categoryPath}</td>
+                        <td>${item.creatorEmail}</td>
+                        <td>
+                            <span class="pill status-${item.status}">${item.statusLabel}</span>
+                            <#if item.highlightReason?has_content><span class="flag">${item.highlightReason}</span></#if>
+                        </td>
+                    </tr>
+                    </#list>
+                </tbody>
+            </table>
+        </div>
+    <#else>
+        <p class="hint">You are not in charge of any request at the moment.</p>
+    </#if>
+</section>
+
+<section class="card" aria-labelledby="closedTitle">
+    <h2 id="closedTitle">Closed requests I handled</h2>
+    <#if closedRequests?has_content>
+        <div class="table-wrapper">
+            <table>
+                <caption class="visually-hidden">Closed requests managed by the logged in technician</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Request</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Outcome</th>
+                        <th scope="col">Closed</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <#list closedRequests as item>
+                    <tr>
+                        <th scope="row"><a href="${ctx}/Request?id=${item.requestId}">#${item.requestId}</a></th>
+                        <td>${item.categoryPath}</td>
+                        <td>${item.outcomeLabel}</td>
+                        <td><time datetime="${item.updateTime?string('yyyy-MM-dd')}">${item.updateTime?string('dd/MM/yyyy')}</time></td>
+                    </tr>
+                    </#list>
+                </tbody>
+            </table>
+        </div>
+    <#else>
+        <p class="hint">No closed request.</p>
+    </#if>
+</section>
+
+<#include "inc/foot.ftl.html">

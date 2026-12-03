@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app version="6.1"
+         xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_1.xsd">
+
+    <display-name>WebMarket</display-name>
+    <description>WebMarket - Web Engineering project A.Y. 2024/2025, specification #2</description>
+
+    <listener>
+        <listener-class>it.simonsta02.webmarket.resources.AppContextListener</listener-class>
+    </listener>
+
+    <filter>
+        <filter-name>SecurityFilter</filter-name>
+        <filter-class>it.simonsta02.webmarket.resources.SecurityFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>SecurityFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
+    <servlet>
+        <servlet-name>Login</servlet-name>
+        <servlet-class>it.simonsta02.webmarket.resources.view.Login</servlet-class>
+    </servlet>
+    <servlet>
+        <servlet-name>FirstStart</servlet-name>
+        <servlet-class>it.simonsta02.webmarket.resources.view.FirstStart</servlet-class>
+    </servlet>
+    <servlet>
+        <servlet-name>Logout</servlet-name>
+        <servlet-class>it.simonsta02.webmarket.resources.view.Logout</servlet-class>
+    </servlet>
+    <servlet>
+        <servlet-name>Admin</servlet-name>
+        <servlet-class>it.simonsta02.webmarket.resources.view.Admin</servlet-class>
+    </servlet>
+    <servlet>
+        <servlet-name>Technician</servlet-name>
+        <servlet-class>it.simonsta02.webmarket.resources.view.Technician</servlet-class>
+    </servlet>
+    <servlet>
+        <servlet-name>Customer</servlet-name>
+        <servlet-class>it.simonsta02.webmarket.resources.view.Customer</servlet-class>
+    </servlet>
+    <servlet>
+        <servlet-name>Request</servlet-name>
+        <servlet-class>it.simonsta02.webmarket.resources.view.Request</servlet-class>
+    </servlet>
+
+    <servlet-mapping>
+        <servlet-name>Login</servlet-name>
+        <url-pattern>/Login</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>FirstStart</servlet-name>
+        <url-pattern>/FirstStart</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>Logout</servlet-name>
+        <url-pattern>/Logout</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>Admin</servlet-name>
+        <url-pattern>/Admin</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>Technician</servlet-name>
+        <url-pattern>/Technician</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>Customer</servlet-name>
+        <url-pattern>/Customer</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>Request</servlet-name>
+        <url-pattern>/Request</url-pattern>
+    </servlet-mapping>
+
+    <session-config>
+        <session-timeout>30</session-timeout>
+        <cookie-config>
+            <http-only>true</http-only>
+            <same-site>Strict</same-site>
+        </cookie-config>
+        <tracking-mode>COOKIE</tracking-mode>
+    </session-config>
+
+    <welcome-file-list>
+        <welcome-file>Login</welcome-file>
+    </welcome-file-list>
+
+    <error-page>
+        <error-code>404</error-code>
+        <location>/error.html</location>
+    </error-page>
+    <error-page>
+        <error-code>403</error-code>
+        <location>/error.html</location>
+    </error-page>
+    <error-page>
+        <error-code>500</error-code>
+        <location>/error.html</location>
+    </error-page>
+
+    <resource-ref>
+        <res-ref-name>jdbc/WebMarket</res-ref-name>
+        <res-type>javax.sql.DataSource</res-type>
+        <res-auth>Container</res-auth>
+        <res-sharing-scope>Shareable</res-sharing-scope>
+    </resource-ref>
+</web-app>

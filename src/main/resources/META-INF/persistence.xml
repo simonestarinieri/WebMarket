@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence version="3.1"
+             xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_1.xsd">
+
+    <persistence-unit name="WebMarketPU" transaction-type="RESOURCE_LOCAL">
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+        <non-jta-data-source>java:/comp/env/jdbc/WebMarket</non-jta-data-source>
+
+        <class>it.simonsta02.webmarket.resources.entity.Users</class>
+        <class>it.simonsta02.webmarket.resources.entity.Categories</class>
+        <class>it.simonsta02.webmarket.resources.entity.Attributes</class>
+        <class>it.simonsta02.webmarket.resources.entity.Requests</class>
+        <class>it.simonsta02.webmarket.resources.entity.RequestAttributes</class>
+        <class>it.simonsta02.webmarket.resources.entity.Proposals</class>
+        <class>it.simonsta02.webmarket.resources.entity.Notifications</class>
+
+        <properties>
+            <property name="hibernate.show_sql" value="false"/>
+            <property name="hibernate.format_sql" value="false"/>
+            <property name="hibernate.hbm2ddl.auto" value="none"/>
+        </properties>
+    </persistence-unit>
+</persistence>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>${pageTitle!"WebMarket"}</title>
+    <meta name="theme-color" content="#0b0b0b">
+    <meta name="description" content="WebMarket - purchase requests and proposals for public organisations.">
+    <link rel="stylesheet" href="${ctx}/style/main.css">
+    <link rel="stylesheet" href="${ctx}/style/${pageCss!"main"}.css">
+    <link rel="icon" type="image/png" sizes="32x32" href="${ctx}/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="${ctx}/favicon-16x16.png">
+    <link rel="apple-touch-icon" href="${ctx}/apple-touch-icon.png">
+    <link rel="manifest" href="${ctx}/site.webmanifest">
+</head>
+<body<#if bodyClass??> class="${bodyClass}"</#if>>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="topbar">
+    <a class="brand" href="${ctx}${dashboard!"/Login"}"><img src="${ctx}/android-chrome-192x192.png" alt="" width="34" height="34"><span>Web<b>Market</b></span></a>
+    <#if user??>
+    <nav aria-label="Main navigation">
+        <span class="whoami">
+            <span class="role">${user.roleLabel}</span>
+            <span class="email">${user.email}</span>
+        </span>
+        <form class="inline-form" action="${ctx}/Logout" method="post">
+            <input type="hidden" name="csrfToken" value="${csrfToken}">
+            <button class="button ghost" type="submit">Log out</button>
+        </form>
+    </nav>
+    </#if>
+</header>
+<main id="main">

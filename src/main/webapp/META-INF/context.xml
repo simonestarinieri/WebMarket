@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Context path="/WebMarket">
+    <Resource
+        name="jdbc/WebMarket"
+        type="javax.sql.DataSource"
+        auth="Container"
+        driverClassName="com.mysql.cj.jdbc.Driver"
+        url="jdbc:mysql://localhost/WebMarket?connectionTimeZone=LOCAL&amp;forceConnectionTimeZoneToSession=false&amp;characterEncoding=UTF-8"
+        username="website"
+        password=")s)1ntNp5C"
+        maxTotal="20"
+        maxIdle="10"
+        maxWaitMillis="10000"
+        testOnBorrow="true"
+        validationQuery="SELECT 1"
+        removeAbandonedOnBorrow="true"
+        removeAbandonedTimeout="60"
+    />
+</Context>

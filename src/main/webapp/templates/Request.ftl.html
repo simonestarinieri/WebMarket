@@ -1,0 +1,288 @@
+<#assign pageTitle = "Request #" + request.requestId + " - WebMarket">
+<#assign pageCss = "request">
+<#include "inc/head.ftl.html">
+
+<nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="${ctx}${dashboard}">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <span>Request #${request.requestId}</span>
+</nav>
+
+<h1>Purchase request #${request.requestId}</h1>
+<#include "inc/messages.ftl.html">
+
+<#assign stages = ["pending", "assigned", "awaiting_decision", "approved", "ordered", "closed"]>
+<#assign stageLabels = ["Submitted", "Assigned", "Proposal", "Approved", "Ordered", "Closed"]>
+<#assign currentStage = stages?seq_index_of(request.status)>
+<ol class="steps" aria-label="Request progress">
+    <#list stages as stage>
+    <li class="<#if stage?index lt currentStage || request.status == "closed">done<#elseif stage?index == currentStage>current</#if>"<#if stage?index == currentStage && request.status != "closed"> aria-current="step"</#if>>${stageLabels[stage?index]}</li>
+    </#list>
+</ol>
+
+<div class="grid-2">
+    <section class="card" aria-labelledby="summaryTitle">
+        <h2 id="summaryTitle">Summary</h2>
+        <dl class="summary">
+            <dt>Status</dt>
+            <dd><span class="pill status-${request.status}">${statusLabel}</span></dd>
+            <dt>Category</dt>
+            <dd>${categoryPath}</dd>
+            <dt>Purchaser</dt>
+            <dd>${creator.email}</dd>
+            <dt>Technician in charge</dt>
+            <dd><#if manager??>${manager.email}<#else><span class="hint">Not assigned yet</span></#if></dd>
+            <dt>Created on</dt>
+            <dd><time datetime="${request.creationTime?string('yyyy-MM-dd')}">${request.creationTime?string('dd/MM/yyyy HH:mm')}</time></dd>
+            <#if request.orderTime??>
+            <dt>Ordered on</dt>
+            <dd><time datetime="${request.orderTime?string('yyyy-MM-dd')}">${request.orderTime?string('dd/MM/yyyy HH:mm')}</time></dd>
+            </#if>
+            <#if request.closureTime??>
+            <dt>Closed on</dt>
+            <dd><time datetime="${request.closureTime?string('yyyy-MM-dd')}">${request.closureTime?string('dd/MM/yyyy HH:mm')}</time></dd>
+            </#if>
+            <#if request.status == "closed">
+            <dt>Delivery outcome</dt>
+            <dd>
+                <strong>${outcomeLabel}</strong>
+                <#if request.outcomeNote??><span class="hint"> &mdash; ${request.outcomeNote}</span></#if>
+            </dd>
+            </#if>
+        </dl>
+    </section>
+
+    <section class="card" aria-labelledby="noteTitle">
+        <h2 id="noteTitle">Notes from the purchaser</h2>
+        <#if request.note??>
+            <p class="prewrap">${request.note}</p>
+        <#else>
+            <p class="hint">No additional note has been entered.</p>
+        </#if>
+    </section>
+</div>
+
+<section class="card" aria-labelledby="featuresTitle">
+    <h2 id="featuresTitle">Requested features</h2>
+    <#if attributes?has_content>
+        <div class="table-wrapper">
+            <table>
+                <caption class="visually-hidden">Features requested by the purchaser</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Feature</th>
+                        <th scope="col">Requested value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <#list attributes as attribute>
+                    <tr>
+                        <th scope="row">${attribute.name}</th>
+                        <td>
+                            <#if attribute.indifferent>
+                                <span class="hint">Indifferent</span>
+                            <#else>
+                                ${attribute.value}
+                            </#if>
+                        </td>
+                    </tr>
+                    </#list>
+                </tbody>
+            </table>
+        </div>
+    <#else>
+        <p class="hint">This request has no specific feature.</p>
+    </#if>
+</section>
+
+<#if canClaim>
+<section class="card action-card" aria-labelledby="claimTitle">
+    <h2 id="claimTitle">Take charge of this request</h2>
+    <p class="hint">You will become the technician in charge and you will be able to insert the
+        purchase proposal. The purchaser will be notified.</p>
+    <form class="inline-form" action="${ctx}/Request?id=${request.requestId}" method="post">
+        <input type="hidden" name="csrfToken" value="${csrfToken}">
+        <input type="hidden" name="action" value="claim">
+        <button class="button primary" type="submit">Take charge</button>
+    </form>
+</section>
+</#if>
+
+<#if canPropose>
+<section class="card action-card" aria-labelledby="proposeTitle">
+    <h2 id="proposeTitle">
+        <#if currentProposal?? && currentProposal.rejected>New proposal (revision ${currentProposal.revision + 1})<#else>Purchase proposal</#if>
+    </h2>
+    <p class="hint">Describe the product you have found for this request. All the fields except
+        description and notes are required.</p>
+    <form action="${ctx}/Request?id=${request.requestId}" method="post" novalidate>
+        <input type="hidden" name="csrfToken" value="${csrfToken}">
+        <input type="hidden" name="action" value="propose">
+        <div class="grid-2">
+            <div class="field">
+                <label for="productName">Product name</label>
+                <input type="text" id="productName" name="productName" required maxlength="255"
+                       value="${(currentProposal.productName)!}">
+            </div>
+            <div class="field">
+                <label for="productCode">Manufacturer code</label>
+                <input type="text" id="productCode" name="productCode" required maxlength="255"
+                       value="${(currentProposal.productCode)!}">
+            </div>
+            <div class="field">
+                <label for="producer">Manufacturer</label>
+                <input type="text" id="producer" name="producer" required maxlength="255"
+                       value="${(currentProposal.producer)!}">
+            </div>
+            <div class="field">
+                <label for="price">Price (&euro;)</label>
+                <input type="number" id="price" name="price" required min="0" max="99999999.99"
+                       step="0.01" value="${(currentProposal.price)!}">
+            </div>
+        </div>
+        <div class="field">
+            <label for="link">Link to the product</label>
+            <input type="url" id="link" name="link" required maxlength="512"
+                   placeholder="https://..." value="${(currentProposal.url)!}">
+        </div>
+        <div class="field">
+            <label for="description">Description <span class="hint-inline">(optional)</span></label>
+            <textarea id="description" name="description" rows="3" maxlength="4000">${(currentProposal.description)!}</textarea>
+        </div>
+        <div class="field">
+            <label for="notes">Notes <span class="hint-inline">(optional)</span></label>
+            <textarea id="notes" name="notes" rows="3" maxlength="4000">${(currentProposal.notes)!}</textarea>
+        </div>
+        <button class="button primary" type="submit">Send the proposal to the purchaser</button>
+    </form>
+</section>
+</#if>
+
+<#if canDecide>
+<section class="card action-card" aria-labelledby="decideTitle">
+    <h2 id="decideTitle">Review the proposal</h2>
+    <#if currentProposal??>
+    <dl class="summary">
+        <dt>Product</dt><dd>${currentProposal.productName}</dd>
+        <dt>Manufacturer</dt><dd>${currentProposal.producer}</dd>
+        <dt>Code</dt><dd>${currentProposal.productCode}</dd>
+        <dt>Price</dt><dd>&euro; ${currentProposal.price?string("0.00")}</dd>
+        <dt>Link</dt>
+        <dd><a href="${currentProposal.url}" rel="noopener noreferrer external">Open the product page</a></dd>
+        <#if currentProposal.description??><dt>Description</dt><dd class="prewrap">${currentProposal.description}</dd></#if>
+        <#if currentProposal.notes??><dt>Notes</dt><dd class="prewrap">${currentProposal.notes}</dd></#if>
+    </dl>
+    <form class="action-form" action="${ctx}/Request?id=${request.requestId}" method="post">
+        <input type="hidden" name="csrfToken" value="${csrfToken}">
+        <input type="hidden" name="action" value="accept">
+        <button class="button primary" type="submit">Accept the proposal</button>
+    </form>
+    <form class="action-form" action="${ctx}/Request?id=${request.requestId}" method="post" novalidate>
+        <input type="hidden" name="csrfToken" value="${csrfToken}">
+        <input type="hidden" name="action" value="reject">
+        <div class="field">
+            <label for="reason">Motivation for the rejection</label>
+            <textarea id="reason" name="reason" rows="3" maxlength="4000" required
+                      placeholder="Explain why this product does not satisfy the request."></textarea>
+        </div>
+        <button class="button danger" type="submit">Reject the proposal</button>
+    </form>
+    </#if>
+</section>
+</#if>
+
+<#if canOrder>
+<section class="card action-card" aria-labelledby="orderTitle">
+    <h2 id="orderTitle">Purchase order</h2>
+    <p class="hint">Once the purchase order has been defined outside the system, mark the request
+        as ordered so that the purchaser knows that the product has been bought.</p>
+    <form class="inline-form" action="${ctx}/Request?id=${request.requestId}" method="post">
+        <input type="hidden" name="csrfToken" value="${csrfToken}">
+        <input type="hidden" name="action" value="order">
+        <button class="button primary" type="submit">Mark as ordered</button>
+    </form>
+</section>
+</#if>
+
+<#if canClose>
+<section class="card action-card" aria-labelledby="closeTitle">
+    <h2 id="closeTitle">Delivery verification</h2>
+    <p class="hint">The product has been delivered: report the outcome to close the request.</p>
+    <form action="${ctx}/Request?id=${request.requestId}" method="post" novalidate>
+        <input type="hidden" name="csrfToken" value="${csrfToken}">
+        <input type="hidden" name="action" value="close">
+        <fieldset class="field">
+            <legend>Outcome of the delivery</legend>
+            <label class="radio">
+                <input type="radio" name="outcome" value="accepted" required>
+                <span>Product accepted</span>
+            </label>
+            <label class="radio">
+                <input type="radio" name="outcome" value="non_compliant">
+                <span>Rejected: the product is not compliant with the request</span>
+            </label>
+            <label class="radio">
+                <input type="radio" name="outcome" value="not_working">
+                <span>Rejected: the product is not working</span>
+            </label>
+        </fieldset>
+        <div class="field">
+            <label for="outcomeNote">Note <span class="hint-inline">(optional)</span></label>
+            <textarea id="outcomeNote" name="outcomeNote" rows="3" maxlength="4000"></textarea>
+        </div>
+        <button class="button primary" type="submit">Close the request</button>
+    </form>
+</section>
+</#if>
+
+<#if proposals?has_content>
+<section class="card" aria-labelledby="proposalsTitle">
+    <h2 id="proposalsTitle">Proposal history</h2>
+    <#list proposals as proposal>
+    <article class="proposal">
+        <h3>
+            Revision ${proposal.revision}
+            <span class="pill proposal-${proposal.status}">${proposal.status}</span>
+        </h3>
+        <dl class="summary">
+            <dt>Product</dt><dd>${proposal.productName}</dd>
+            <dt>Manufacturer</dt><dd>${proposal.producer}</dd>
+            <dt>Code</dt><dd>${proposal.productCode}</dd>
+            <dt>Price</dt><dd>&euro; ${proposal.price?string("0.00")}</dd>
+            <dt>Link</dt>
+            <dd><a href="${proposal.url}" rel="noopener noreferrer external">Open the product page</a></dd>
+            <#if proposal.description??><dt>Description</dt><dd class="prewrap">${proposal.description}</dd></#if>
+            <#if proposal.notes??><dt>Notes</dt><dd class="prewrap">${proposal.notes}</dd></#if>
+            <dt>Submitted on</dt>
+            <dd><time datetime="${proposal.creationTime?string('yyyy-MM-dd')}">${proposal.creationTime?string('dd/MM/yyyy HH:mm')}</time></dd>
+        </dl>
+        <#if proposal.rejectionReason??>
+        <p class="alert error"><strong>Rejection motivation:</strong> ${proposal.rejectionReason}</p>
+        </#if>
+    </article>
+    </#list>
+</section>
+</#if>
+
+<#if !canClaim && !canPropose && !canDecide && !canOrder && !canClose>
+<section class="card" aria-labelledby="waitTitle">
+    <h2 id="waitTitle">Next steps</h2>
+    <p class="hint">
+        <#if request.status == "pending">
+            This request is waiting for a technician.
+        <#elseif request.status == "assigned">
+            The technician in charge is looking for a suitable product.
+        <#elseif request.status == "awaiting_decision">
+            The purchaser has to accept or reject the current proposal.
+        <#elseif request.status == "approved">
+            The proposal has been approved: the technician will define the purchase order.
+        <#elseif request.status == "ordered">
+            The order has been placed: the purchaser will close the request after the delivery.
+        <#else>
+            This request has been closed.
+        </#if>
+    </p>
+</section>
+</#if>
+
+<#include "inc/foot.ftl.html">

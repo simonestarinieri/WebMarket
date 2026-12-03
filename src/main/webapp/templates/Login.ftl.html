@@ -1,0 +1,27 @@
+<#assign pageTitle = "Login - WebMarket">
+<#assign pageCss = "login">
+<#assign bodyClass = "auth">
+<#include "inc/head.ftl.html">
+
+<div class="auth-brand"><img src="${ctx}/android-chrome-192x192.png" alt="" width="56" height="56"><span>Web<b>Market</b></span></div>
+<section class="card login-card" aria-labelledby="loginTitle">
+    <h1 id="loginTitle">Log in</h1>
+    <p class="hint">Access is restricted to the users registered by the administrator.</p>
+    <#include "inc/messages.ftl.html">
+    <form action="${ctx}/Login" method="post" novalidate>
+        <input type="hidden" name="csrfToken" value="${csrfToken}">
+        <input type="hidden" name="action" value="login">
+        <div class="field">
+            <label for="email">E-mail address</label>
+            <input type="email" id="email" name="email" autocomplete="username"
+                   required maxlength="255" value="${(emailValue)!}">
+        </div>
+        <div class="field">
+            <label for="pwd">Password</label>
+            <input type="password" id="pwd" name="pwd" autocomplete="current-password" required>
+        </div>
+        <button class="button primary" type="submit">Log in</button>
+    </form>
+</section>
+
+<#include "inc/foot.ftl.html">

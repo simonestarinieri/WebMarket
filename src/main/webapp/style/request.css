@@ -1,0 +1,52 @@
+/* Detail page of a purchase request. */
+
+.proposal {
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    padding: .9rem 1rem;
+    margin-bottom: .9rem;
+    background: #fdfcfb;
+}
+
+.proposal:last-child {
+    margin-bottom: 0;
+}
+
+.proposal h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin-top: 0;
+    padding-bottom: .4rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.proposal .alert {
+    margin-bottom: 0;
+}
+
+.action-card {
+    border-color: var(--orange);
+    border-top: 5px solid var(--orange);
+    box-shadow: var(--shadow-lift);
+}
+
+.action-card > h2 {
+    color: var(--black);
+}
+
+fieldset.field {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: .6rem .9rem 1rem;
+}
+
+fieldset.field > legend {
+    padding: 0 .4rem;
+}
+
+.summary dd a {
+    overflow-wrap: anywhere;
+}

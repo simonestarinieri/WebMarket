@@ -1,0 +1,76 @@
+/* Login, first-start and error pages: a single centred card on a dark stage. */
+body {
+    background:
+        radial-gradient(900px 500px at 15% -10%, rgba(254, 93, 38, .35), transparent 60%),
+        radial-gradient(700px 420px at 100% 110%, rgba(254, 93, 38, .22), transparent 60%),
+        var(--black);
+}
+
+.topbar {
+    display: none;
+}
+
+main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 0;
+}
+
+.auth-brand {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    margin-bottom: 1.2rem;
+    color: #fff;
+    font-size: 1.9rem;
+    font-weight: 800;
+    letter-spacing: -.02em;
+}
+
+.auth-brand img {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px rgba(254, 93, 38, .35);
+}
+
+.auth-brand b {
+    color: var(--orange);
+    font-weight: inherit;
+}
+
+.login-card {
+    width: min(460px, 100%);
+    margin-top: 0;
+    border: 0;
+    border-top: 5px solid var(--orange);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .55);
+}
+
+.login-card h1 {
+    margin-top: 0;
+    font-size: 1.6rem;
+}
+
+.login-card form {
+    margin-top: 1.2rem;
+}
+
+.login-card .button {
+    width: 100%;
+    padding: .75rem 1rem;
+}
+
+.sitefoot {
+    background: transparent;
+    border-top: 0;
+    color: #8f8780;
+}
+
+@media (max-width: 520px) {
+    main {
+        padding: 1rem 0;
+    }
+}

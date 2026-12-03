@@ -1,0 +1,15 @@
+/* Technician dashboard. */
+
+#pendingTitle {
+    color: var(--black);
+}
+
+table .inline-form {
+    justify-content: flex-end;
+}
+
+@media (max-width: 640px) {
+    table .inline-form {
+        justify-content: flex-start;
+    }
+}

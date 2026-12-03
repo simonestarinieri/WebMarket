@@ -1,0 +1,65 @@
+/* Administrative dashboard: forms on the left, lists on the right. */
+
+#addUserTitle,
+#addCategoryTitle,
+#addAttributeTitle,
+#usersTitle {
+    scroll-margin-top: 1rem;
+}
+
+.tree,
+.tree-attributes {
+    list-style: none;
+    margin: 0;
+    padding-left: 1.1rem;
+}
+
+.tree {
+    padding-left: 0;
+}
+
+.tree li {
+    padding: .1rem 0;
+}
+
+.tree-title {
+    font-weight: 600;
+}
+
+.tree-attributes li {
+    color: var(--muted);
+    font-size: .9rem;
+    padding-left: .9rem;
+    position: relative;
+}
+
+.tree-attributes li::before {
+    content: "\2022";
+    position: absolute;
+    left: 0;
+}
+
+.grid-2 > .card {
+    display: flex;
+    flex-direction: column;
+}
+
+.grid-2 > .card form {
+    flex: 1 0 auto;
+}
+
+.tree-title::before {
+    content: "";
+    display: inline-block;
+    width: .55rem;
+    height: .55rem;
+    margin-right: .45rem;
+    border-radius: 2px;
+    background: var(--orange);
+}
+
+.tree .tree {
+    margin-left: .6rem;
+    padding-left: .8rem;
+    border-left: 2px solid var(--orange-100);
+}

@@ -1,0 +1,21 @@
+/* Purchaser dashboard. */
+
+#newRequestForm select {
+    max-width: 100%;
+}
+
+/* Attribute groups are shown by scripts/main.js when the category is chosen.
+   Without JavaScript all the groups stay visible: each one is labelled with
+   its category path, so the form still works (graceful degradation). */
+
+.attribute-group {
+    margin-top: .4rem;
+}
+
+.attribute-group legend {
+    color: var(--ink-soft);
+}
+
+#newRequestForm .button[type="submit"] {
+    margin-top: .5rem;
+}

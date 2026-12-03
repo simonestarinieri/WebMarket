@@ -1,0 +1,171 @@
+<#assign pageTitle = "Administration - WebMarket">
+<#assign pageCss = "admin">
+<#include "inc/head.ftl.html">
+
+<h1>Administration</h1>
+<#include "inc/messages.ftl.html">
+
+<div class="grid-2">
+    <section class="card" aria-labelledby="addUserTitle">
+        <h2 id="addUserTitle">Register a user</h2>
+        <p class="hint">Only purchasers and technicians can be registered here. The administrator
+            account is created by the installation script.</p>
+        <form action="${ctx}/Admin" method="post" novalidate>
+            <input type="hidden" name="csrfToken" value="${csrfToken}">
+            <input type="hidden" name="action" value="addUser">
+            <div class="field">
+                <label for="usrEmail">E-mail address</label>
+                <input type="email" id="usrEmail" name="usrEmail" required maxlength="255">
+            </div>
+            <div class="field">
+                <label for="usrPwd">Initial password</label>
+                <input type="password" id="usrPwd" name="usrPwd" required minlength="8" maxlength="128"
+                       autocomplete="new-password">
+                <p class="hint">At least 8 characters, with a lowercase letter, an uppercase letter and a digit.</p>
+            </div>
+            <fieldset class="field">
+                <legend>Gender</legend>
+                <label class="radio"><input type="radio" name="usrSex" value="m" required><span>Male</span></label>
+                <label class="radio"><input type="radio" name="usrSex" value="f"><span>Female</span></label>
+                <label class="radio"><input type="radio" name="usrSex" value="o" checked><span>Other / not specified</span></label>
+            </fieldset>
+            <fieldset class="field">
+                <legend>Role</legend>
+                <label class="radio"><input type="radio" name="usrRole" value="purchaser" checked><span>Purchaser</span></label>
+                <label class="radio"><input type="radio" name="usrRole" value="technician"><span>Technician</span></label>
+            </fieldset>
+            <button class="button primary" type="submit">Register the user</button>
+        </form>
+    </section>
+
+    <section class="card" aria-labelledby="addCategoryTitle">
+        <h2 id="addCategoryTitle">Create a category</h2>
+        <p class="hint">A category with sub-categories cannot have attributes; attributes are
+            added to leaf categories only.</p>
+        <form action="${ctx}/Admin" method="post" novalidate>
+            <input type="hidden" name="csrfToken" value="${csrfToken}">
+            <input type="hidden" name="action" value="addCategory">
+            <div class="field">
+                <label for="categoryTitle">Title</label>
+                <input type="text" id="categoryTitle" name="categoryTitle" required maxlength="255">
+            </div>
+            <div class="field">
+                <label for="parentCategory">Parent category</label>
+                <select id="parentCategory" name="category">
+                    <option value="">No parent (root category)</option>
+                    <#list categories as category>
+                    <#if !category.children?has_content>
+                    <option value="${category.categoryId}">${category.path}</option>
+                    </#if>
+                    </#list>
+                </select>
+            </div>
+            <button class="button primary" type="submit">Create the category</button>
+        </form>
+    </section>
+
+    <section class="card" aria-labelledby="addAttributeTitle">
+        <h2 id="addAttributeTitle">Add an attribute</h2>
+        <p class="hint">An attribute is a feature that purchasers can request for the products of
+            a leaf category.</p>
+        <form action="${ctx}/Admin" method="post" novalidate>
+            <input type="hidden" name="csrfToken" value="${csrfToken}">
+            <input type="hidden" name="action" value="addAttribute">
+            <div class="field">
+                <label for="attributeName">Attribute name</label>
+                <input type="text" id="attributeName" name="attributeName" required maxlength="255">
+            </div>
+            <div class="field">
+                <label for="attributeCategory">Leaf category</label>
+                <select id="attributeCategory" name="attributeCategory" required>
+                    <#list categories as category>
+                    <#if !category.children?has_content>
+                    <option value="${category.categoryId}">${category.path}</option>
+                    </#if>
+                    </#list>
+                </select>
+            </div>
+            <button class="button primary" type="submit">Add the attribute</button>
+        </form>
+    </section>
+
+    <section class="card" aria-labelledby="usersTitle">
+        <h2 id="usersTitle">Registered users</h2>
+        <#if users?has_content>
+            <div class="table-wrapper">
+                <table>
+                    <caption class="visually-hidden">Users registered in the system</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">E-mail</th>
+                            <th scope="col">Role</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <#list users as registered>
+                        <tr>
+                            <th scope="row">${registered.email}</th>
+                            <td>${registered.roleLabel}</td>
+                        </tr>
+                        </#list>
+                    </tbody>
+                </table>
+            </div>
+        <#else>
+            <p class="hint">No user registered.</p>
+        </#if>
+    </section>
+</div>
+
+<section class="card" aria-labelledby="treeTitle">
+    <h2 id="treeTitle">Category tree</h2>
+    <#macro renderTree nodes>
+        <ul class="tree">
+            <#list nodes as node>
+            <li>
+                <span class="tree-title">${node.title}</span>
+                <#if node.attributes?has_content>
+                    <ul class="tree-attributes">
+                        <#list node.attributes as attribute>
+                        <li>${attribute.name}</li>
+                        </#list>
+                    </ul>
+                </#if>
+                <#if node.children?has_content>
+                    <@renderTree node.children/>
+                </#if>
+            </li>
+            </#list>
+        </ul>
+    </#macro>
+    <@renderTree categoryTree/>
+</section>
+
+<section class="card" aria-labelledby="attributesTitle">
+    <h2 id="attributesTitle">Attributes</h2>
+    <#if attributeRows?has_content>
+        <div class="table-wrapper">
+            <table>
+                <caption class="visually-hidden">Attributes defined for each category</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Attribute</th>
+                        <th scope="col">Category</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <#list attributeRows as row>
+                    <tr>
+                        <th scope="row">${row.name}</th>
+                        <td>${row.categoryPath}</td>
+                    </tr>
+                    </#list>
+                </tbody>
+            </table>
+        </div>
+    <#else>
+        <p class="hint">No attribute defined.</p>
+    </#if>
+</section>
+
+<#include "inc/foot.ftl.html">
